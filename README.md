@@ -1,0 +1,120 @@
+# ResolveX
+
+ResolveX is a full-stack support ticket management app for customers, support agents, and administrators. Customers can report and follow issues; agents can triage and respond; administrators can assign work and review team performance.
+
+## Features
+
+- Email/password authentication with bcrypt-hashed credentials and JWT sessions.
+- Role-based access for customer, agent, and administrator workflows.
+- Ticket creation with subject, description, category, and priority.
+- Ticket assignment, lifecycle updates, internal or public comments, and activity history.
+- Search, status and priority filters, sort order, and pagination.
+- Live ticket and comment updates with Socket.IO rooms and access-checked membership.
+- Operational dashboard with open/overdue counts, resolution rate, workload, and recent activity.
+- Validation, rate limiting, security headers, ownership checks, and consistent API errors.
+
+## Technology and architecture
+
+- **Frontend:** React 18, Vite, React Router, Axios, Socket.IO client, Lucide icons, responsive CSS.
+- **Backend:** Node.js, Express, Mongoose, Zod, JWT, bcrypt, Socket.IO.
+- **Data:** MongoDB collections for users and tickets; comments and activity are embedded in tickets.
+
+```text
+React browser app ── REST (JWT) ── Express API ── Mongoose ── MongoDB
+        │                                 │
+        └──── Socket.IO (JWT + rooms) ────┘
+```
+
+## Requirements
+
+- Node.js 20 or newer and npm.
+- MongoDB 6 or newer, local or hosted.
+
+## Setup
+
+1. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI` and a long random `JWT_SECRET`. `CLIENT_URL` should match the browser origin. `DEMO_PASSWORD` controls the seeded demo accounts.
+2. Install dependencies from the repository root:
+
+   ```bash
+   npm install
+   npm install --prefix server
+   npm install --prefix client
+   ```
+
+3. Create demo users and sample tickets:
+
+   ```bash
+   npm run seed
+   ```
+
+4. Start the API and frontend:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open [http://localhost:5173](http://localhost:5173).
+
+The seed script is safe to rerun: it upserts the demo users and replaces only the sample tickets carrying its `seedKey` marker.
+
+## Demo accounts
+
+All accounts use `DEMO_PASSWORD` (default `ResolveX123!`):
+
+| Role | Email |
+| --- | --- |
+| Administrator | `admin@resolvex.demo` |
+| Support agent | `agent@resolvex.demo` |
+| Customer | `customer@resolvex.demo` |
+
+Do not expose these demo credentials on a deployed public instance. Set a unique `DEMO_PASSWORD` and do not run the seed script on production data.
+
+## API overview
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- `GET /api/tickets` (search, filters, pagination), `POST /api/tickets`
+- `GET /api/tickets/:id`, `PATCH /api/tickets/:id`, `POST /api/tickets/:id/comments`
+- `GET /api/users/agents` (admin/agent assignment options)
+- `GET /api/dashboard` (role-scoped dashboard metrics)
+- `GET /api/health`
+
+The HTTP API returns JSON. Ticket access is scoped to the customer owner, assigned agent, or admin. Internal comments are visible to agents and admins only.
+
+## Testing
+
+Run `npm test` for the server's validation and access-control unit tests and client utility tests. Run `npm run build` to create the production frontend bundle. API integration and live MongoDB behavior should also be exercised using the manual workflow below against a local MongoDB instance. These commands were not run in the authoring environment: it has no npm cache, network access is disabled, and dependencies could not be installed.
+
+### Manual workflow
+
+1. Log in as the seeded customer and create a ticket with a high priority.
+2. Log in as the admin in another browser session, assign it to the agent, then change its status.
+3. Add a public comment as the agent; check that it appears for the customer and is received live in an already-open ticket view.
+4. Add an internal note as an agent; verify it is hidden in the customer account.
+5. Search/filter the ticket list and confirm dashboard counts respond to state changes.
+6. Try an invalid registration (bad email/short password), and try to read a ticket as an unrelated customer. Confirm validation and authorization errors are shown.
+
+## Screenshots and demo
+
+Screenshots and hosted demo are pending because the app could not be started without dependencies and MongoDB in the authoring environment. Add a screenshot to `docs/screenshots/` and link it here after verifying a running instance. A screen capture should use the seeded demo data and omit real customer information.
+
+## Code0 development experience
+
+The assessment asks for the Code0 VS Code extension. The extension is installed in the user's VS Code profile, but it could not be opened from the sandboxed authoring environment. No Code0 activity is claimed below. Before submission, open this project in VS Code, use Code0 for 3–5 real development tasks, and replace the pending entries with the prompt/task, what Code0 produced, what you independently checked, and the result. Keep this limitation explicit rather than reporting unperformed work.
+
+| Development activity | What Code0 helped with | Independent verification and outcome |
+| --- | --- | --- |
+| Pending: model/API review | Fill in after completing this task in Code0. | Pending |
+| Pending: UI component implementation | Fill in after completing this task in Code0. | Pending |
+| Pending: role/access-control debugging | Fill in after completing this task in Code0. | Pending |
+
+## Known limitations
+
+- There is no password-reset or email-verification flow; registration is open for the assessment demo.
+- Seeded demo users are not for production. Use a private deployment and replace all sample credentials.
+- Activity history is embedded in ticket documents; high-volume systems may need a separate event collection.
+- The dashboard reports basic operational aggregates and does not include configurable SLA rules or exports.
+- Tests cover deterministic validation/access helpers and client utilities. Full API/database integration requires MongoDB and is not claimed until manually exercised.
+
+## License
+
+MIT
