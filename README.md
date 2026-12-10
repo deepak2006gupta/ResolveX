@@ -109,12 +109,13 @@ Screenshots and hosted demo are pending because MongoDB is not installed/running
 
 ## Code0 development experience
 
-Code0 was used in VS Code to review the ticket update WebSocket payload. It found that broadcasting the complete ticket document could expose internal comments and activity to customers who join their ticket room. The event was changed to an allowlisted payload, and a unit test verifies its shape. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md) for the prompt, contribution, independent verification, and outcome. One activity is documented; add at least two more real Code0 activities before representing the requested 3–5 as complete.
+Code0 was used in VS Code for three reviews: socket payload privacy, room access after reassignment, and client handling of the narrowed ticket update event. The first review led to an allowlisted event payload and regression test. The latter two identified independent manual checks that still need a working MongoDB connection. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md) for each task, Code0 contribution, independent verification, and outcome.
 
 | Development activity | What Code0 helped with | Independent verification and outcome |
 | --- | --- | --- |
 | Ticket update socket privacy review | Code0 found that the full ticket object broadcast could include internal comments/activity and suggested an allowlist. | Implemented a `ticketId`, `status`, `priority`, `updatedAt` allowlist and added unit coverage; all tests/build pass. |
-| Additional tasks | Pending actual Code0 work. | See the activity log; do not claim until completed. |
+| Agent reassignment and room-access review | Code0 flagged stale room access as a manual verification risk, not a confirmed defect. | Inspected the eviction and event-recipient filters; automated unit coverage does not exercise a live reassignment. Manual integration check is pending MongoDB connectivity. |
+| Client ticket refresh review | Code0 traced the event handler through `refresh()` to the ticket GET endpoint. | Verified the client reads only `ticketId` from the event, so the allowlist is compatible; live browser check is pending MongoDB connectivity. |
 
 ## Known limitations
 
