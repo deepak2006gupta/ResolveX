@@ -13,6 +13,16 @@ ResolveX is a full-stack support ticket management app for customers, support ag
 - Operational dashboard with open/overdue counts, resolution rate, workload, and recent activity.
 - Validation, rate limiting, security headers, ownership checks, and consistent API errors.
 
+## Project documents
+
+- [Product requirements and workflows](docs/PRODUCT_REQUIREMENTS.md)
+- [Architecture and API reference](docs/ARCHITECTURE_AND_API.md)
+- [Test plan and verification record](docs/TEST_PLAN.md)
+- [Local operations and deployment guide](docs/OPERATIONS_AND_DEPLOYMENT.md)
+- [Security controls and limitations](docs/SECURITY_AND_LIMITATIONS.md)
+- [Code0 activity log](docs/CODE0_ACTIVITY_LOG.md)
+- [Assessment submission checklist](docs/SUBMISSION_CHECKLIST.md)
+
 ## Technology and architecture
 
 - **Frontend:** React 18, Vite, React Router, Axios, Socket.IO client, Lucide icons, responsive CSS.
@@ -82,7 +92,7 @@ The HTTP API returns JSON. Ticket access is scoped to the customer owner, assign
 
 ## Testing
 
-Run `npm test` for the server's validation and access-control unit tests and client utility tests. Run `npm run build` to create the production frontend bundle. API integration and live MongoDB behavior should also be exercised using the manual workflow below against a local MongoDB instance. These commands were not run in the authoring environment: it has no npm cache, network access is disabled, and dependencies could not be installed.
+Run `npm test` for the server's validation and access-control unit tests and client utility tests. Run `npm run build` to create the production frontend bundle. API integration and live MongoDB behavior should also be exercised using the manual workflow below against a local MongoDB instance. The automated suite currently passes 7 server tests and 3 client tests, and the Vite production build passes. MongoDB-backed workflows have not been exercised in this environment.
 
 ### Manual workflow
 
@@ -95,11 +105,11 @@ Run `npm test` for the server's validation and access-control unit tests and cli
 
 ## Screenshots and demo
 
-Screenshots and hosted demo are pending because the app could not be started without dependencies and MongoDB in the authoring environment. Add a screenshot to `docs/screenshots/` and link it here after verifying a running instance. A screen capture should use the seeded demo data and omit real customer information.
+Screenshots and hosted demo are pending because MongoDB is not installed/running in the authoring environment. Add a screenshot to `docs/screenshots/` and link it here after verifying a running instance. A screen capture should use the seeded demo data and omit real customer information.
 
 ## Code0 development experience
 
-The assessment asks for the Code0 VS Code extension. The extension is installed in the user's VS Code profile, but it could not be opened from the sandboxed authoring environment. No Code0 activity is claimed below. Before submission, open this project in VS Code, use Code0 for 3–5 real development tasks, and replace the pending entries with the prompt/task, what Code0 produced, what you independently checked, and the result. Keep this limitation explicit rather than reporting unperformed work.
+The assessment asks for the Code0 VS Code extension. The extension is installed in the local VS Code profile, but it could not be opened from the sandboxed authoring environment. No Code0 activity is claimed below. Before submission, open this project in VS Code, use Code0 for 3–5 real development tasks, and replace the pending entries with the prompt/task, what Code0 produced, what you independently checked, and the result. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md). Keep this limitation explicit rather than reporting unperformed work.
 
 | Development activity | What Code0 helped with | Independent verification and outcome |
 | --- | --- | --- |
