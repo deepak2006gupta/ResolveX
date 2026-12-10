@@ -12,6 +12,15 @@ export function ticketScope(user) {
   return { customer: user._id };
 }
 
+export function canAccessTicketRoom(user, ticket) {
+  const id = String(user.id || user._id);
+  const customerId = String(ticket.customer?._id || ticket.customer);
+  const assigneeId = ticket.assignee ? String(ticket.assignee._id || ticket.assignee) : null;
+  return user.role === 'admin' || (user.role === 'customer' && customerId === id) || (user.role === 'agent' && (!assigneeId || assigneeId === id));
+}
+
+export function canSeeInternalComments(role) { return role === 'agent' || role === 'admin'; }
+
 export const listTickets = asyncHandler(async (req, res) => {
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
   const limit = Math.max(1, Math.min(50, Number.parseInt(req.query.limit, 10) || 10));
@@ -19,20 +28,40 @@ export const listTickets = asyncHandler(async (req, res) => {
   if (req.query.status === 'unassigned' && req.user.role === 'admin') filters.assignee = null;
   else if (req.query.status && ['Open', 'In Progress', 'Resolved', 'Closed'].includes(req.query.status)) filters.status = req.query.status;
   if (req.query.priority && ['Low', 'Medium', 'High', 'Urgent'].includes(req.query.priority)) filters.priority = req.query.priority;
-  if (req.query.assignee && req.user.role === 'admin' && mongoose.isValidObjectId(req.query.assignee)) filters.assignee = req.query.assignee;
+  if (req.query.assignee === 'unassigned' && req.user.role !== 'customer') filters.assignee = null;
+  else if (req.query.assignee === 'mine' && req.user.role === 'agent') filters.assignee = req.user._id;
+  else if (req.query.assignee && req.user.role === 'admin' && mongoose.isValidObjectId(req.query.assignee)) filters.assignee = req.query.assignee;
   if (req.query.search?.trim()) {
     const search = req.query.search.trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const searchClause = { $or: [{ ticketNumber: new RegExp(search, 'i') }, { subject: new RegExp(search, 'i') }, { description: new RegExp(search, 'i') }] };
     if (filters.$or) { filters.$and = [{ $or: filters.$or }, searchClause]; delete filters.$or; }
     else Object.assign(filters, searchClause);
   }
-  const allowedSort = { newest: { createdAt: -1 }, oldest: { createdAt: 1 }, priority: { priority: -1, createdAt: -1 }, updated: { updatedAt: -1 } };
+  const allowedSort = { newest: { createdAt: -1 }, oldest: { createdAt: 1 }, updated: { updatedAt: -1 } };
   const sort = allowedSort[req.query.sort] || allowedSort.newest;
+  const itemsPromise = req.query.sort === 'priority'
+    ? Ticket.aggregate([
+      { $match: filters },
+      { $addFields: { priorityRank: { $switch: { branches: [
+        { case: { $eq: ['$priority', 'Urgent'] }, then: 4 },
+        { case: { $eq: ['$priority', 'High'] }, then: 3 },
+        { case: { $eq: ['$priority', 'Medium'] }, then: 2 },
+        { case: { $eq: ['$priority', 'Low'] }, then: 1 },
+      ], default: 0 } } } },
+      { $sort: { priorityRank: -1, createdAt: -1 } }, { $skip: (page - 1) * limit }, { $limit: limit }, { $project: { priorityRank: 0, seedKey: 0, __v: 0 } },
+    ]).then((items) => Ticket.populate(items, [{ path: 'customer', select: populateFields }, { path: 'assignee', select: populateFields }]))
+    : Ticket.find(filters).populate('customer', populateFields).populate('assignee', populateFields).sort(sort).skip((page - 1) * limit).limit(limit);
   const [items, total] = await Promise.all([
-    Ticket.find(filters).populate('customer', populateFields).populate('assignee', populateFields).sort(sort).skip((page - 1) * limit).limit(limit),
+    itemsPromise,
     Ticket.countDocuments(filters),
   ]);
-  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  const visibleItems = req.user.role === 'customer' ? items.map((ticket) => {
+    const safe = ticket.toObject();
+    safe.comments = safe.comments.filter((comment) => !comment.internal);
+    safe.activity = safe.activity.filter((event) => !/assignment|internal note/i.test(event.action));
+    return safe;
+  }) : items;
+  res.json({ items: visibleItems, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 });
 
 export const getTicket = asyncHandler(async (req, res) => {
@@ -54,7 +83,7 @@ export const createTicket = asyncHandler(async (req, res) => {
   const data = parse(createTicketSchema, req.body);
   const ticket = await Ticket.create({ ...data, ticketNumber: numberForTicket(), customer: req.user._id, activity: [{ actor: req.user._id, action: 'Ticket created', detail: 'A new support request was submitted.' }] });
   const result = await ticket.populate([{ path: 'customer', select: populateFields }, { path: 'assignee', select: populateFields }]);
-  req.app.get('io').to('role:admin').emit('ticket:created', { ticketId: ticket.id, ticketNumber: ticket.ticketNumber });
+  req.app.get('io').emit('tickets:changed');
   res.status(201).json({ item: result });
 });
 
@@ -81,7 +110,16 @@ export const updateTicket = asyncHandler(async (req, res) => {
   for (const event of changes) ticket.activity.push({ actor: req.user._id, ...event });
   await ticket.save();
   await ticket.populate([{ path: 'customer', select: populateFields }, { path: 'assignee', select: populateFields }]);
-  req.app.get('io').to(`ticket:${ticket.id}`).emit('ticket:updated', { ticketId: ticket.id, item: ticket });
+  const io = req.app.get('io');
+  const room = `ticket:${ticket.id}`;
+  if (changes.some((event) => /assigned|unassigned/i.test(event.action))) {
+    const sockets = await io.in(room).fetchSockets();
+    for (const socket of sockets) {
+      if (!canAccessTicketRoom(socket.data.user, ticket)) socket.leave(room);
+    }
+  }
+  io.to(room).emit('ticket:updated', { ticketId: ticket.id, item: ticket });
+  io.emit('tickets:changed');
   req.app.get('io').to('role:admin').emit('dashboard:updated');
   res.json({ item: ticket });
 });
@@ -98,6 +136,14 @@ export const addComment = asyncHandler(async (req, res) => {
   const comment = ticket.comments.at(-1);
   await comment.populate('author', populateFields);
   const payload = comment.toObject();
-  req.app.get('io').to(`ticket:${ticket.id}`).emit(data.internal ? 'ticket:internal-comment' : 'ticket:comment', { ticketId: ticket.id, comment: payload });
+  const io = req.app.get('io');
+  const room = `ticket:${ticket.id}`;
+  const event = data.internal ? 'ticket:internal-comment' : 'ticket:comment';
+  const message = { ticketId: ticket.id, comment: payload };
+  if (data.internal) {
+    const sockets = await io.in(room).fetchSockets();
+    for (const socket of sockets) if (canSeeInternalComments(socket.data.user.role)) socket.emit(event, message);
+  } else io.to(room).emit(event, message);
+  io.emit('tickets:changed');
   res.status(201).json({ item: payload });
 });

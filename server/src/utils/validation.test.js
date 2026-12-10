@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { commentSchema, createTicketSchema, loginSchema, parse, patchTicketSchema, registerSchema } from './validation.js';
-import { ticketScope } from '../controllers/ticketController.js';
+import { canAccessTicketRoom, canSeeInternalComments, ticketScope } from '../controllers/ticketController.js';
 
 test('registration normalizes and validates user input', () => {
   assert.deepEqual(parse(registerSchema, { name: '  Alex Doe ', email: 'alex@example.com', password: '12345678' }), { name: 'Alex Doe', email: 'alex@example.com', password: '12345678' });
@@ -29,4 +29,19 @@ test('ticket scopes match the role policy', () => {
   assert.deepEqual(ticketScope({ role: 'customer', _id: id }), { customer: id });
   assert.deepEqual(ticketScope({ role: 'agent', _id: id }), { $or: [{ assignee: id }, { assignee: null }] });
   assert.deepEqual(ticketScope({ role: 'admin', _id: id }), {});
+});
+
+test('live ticket room access follows the current ticket assignment', () => {
+  const ticket = { customer: 'customer-1', assignee: 'agent-2' };
+  assert.equal(canAccessTicketRoom({ id: 'agent-1', role: 'agent' }, ticket), false);
+  assert.equal(canAccessTicketRoom({ id: 'agent-2', role: 'agent' }, ticket), true);
+  assert.equal(canAccessTicketRoom({ id: 'customer-1', role: 'customer' }, ticket), true);
+  assert.equal(canAccessTicketRoom({ id: 'customer-2', role: 'customer' }, ticket), false);
+  assert.equal(canAccessTicketRoom({ id: 'admin-1', role: 'admin' }, ticket), true);
+});
+
+test('internal comments are visible to support staff only', () => {
+  assert.equal(canSeeInternalComments('customer'), false);
+  assert.equal(canSeeInternalComments('agent'), true);
+  assert.equal(canSeeInternalComments('admin'), true);
 });

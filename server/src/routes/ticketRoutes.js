@@ -4,7 +4,7 @@ import { allowRoles } from '../middleware/auth.js';
 
 const router = Router();
 router.get('/', listTickets);
-router.post('/', allowRoles('customer', 'admin'), createTicket);
+router.post('/', allowRoles('customer', 'agent', 'admin'), createTicket);
 router.get('/:id', getTicket);
 router.patch('/:id', allowRoles('agent', 'admin'), updateTicket);
 router.post('/:id/comments', addComment);

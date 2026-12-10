@@ -6,6 +6,7 @@ import { createApp } from './app.js';
 import { connectDatabase } from './config/db.js';
 import { Ticket } from './models/Ticket.js';
 import { User } from './models/User.js';
+import { canAccessTicketRoom } from './controllers/ticketController.js';
 
 const port = Number(process.env.PORT || 5000);
 const app = createApp();
@@ -24,20 +25,22 @@ io.use((socket, next) => {
 });
 
 io.on('connection', async (socket) => {
-  const { id } = socket.data.user;
-  const dbUser = await User.findById(id).select('_id role isActive');
-  if (!dbUser || !dbUser.isActive) { socket.disconnect(true); return; }
-  const role = dbUser.role;
-  socket.data.user.role = role;
-  if (role === 'admin') socket.join('role:admin');
-  socket.on('ticket:join', async (ticketId) => {
-    if (typeof ticketId !== 'string' || !/^[a-f\d]{24}$/i.test(ticketId)) return;
-    const query = { _id: ticketId };
-    if (role === 'customer') query.customer = id;
-    if (role === 'agent') query.$or = [{ assignee: id }, { assignee: null }];
-    if (await Ticket.exists(query)) socket.join(`ticket:${ticketId}`);
-  });
-  socket.on('ticket:leave', (ticketId) => { if (typeof ticketId === 'string' && /^[a-f\d]{24}$/i.test(ticketId)) socket.leave(`ticket:${ticketId}`); });
+  try {
+    const { id } = socket.data.user;
+    const dbUser = await User.findById(id).select('_id role isActive');
+    if (!dbUser || !dbUser.isActive) { socket.disconnect(true); return; }
+    const role = dbUser.role;
+    socket.data.user.role = role;
+    if (role === 'admin') socket.join('role:admin');
+    socket.on('ticket:join', async (ticketId) => {
+      try {
+        if (typeof ticketId !== 'string' || !/^[a-f\d]{24}$/i.test(ticketId)) return;
+        const ticket = await Ticket.findById(ticketId).select('_id customer assignee');
+        if (ticket && canAccessTicketRoom({ id, role }, ticket)) socket.join(`ticket:${ticketId}`);
+      } catch { socket.disconnect(true); }
+    });
+    socket.on('ticket:leave', (ticketId) => { if (typeof ticketId === 'string' && /^[a-f\d]{24}$/i.test(ticketId)) socket.leave(`ticket:${ticketId}`); });
+  } catch { socket.disconnect(true); }
 });
 
 try {
