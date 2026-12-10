@@ -13,11 +13,11 @@ Current verification record:
 
 | Check | Result | Coverage |
 | --- | --- | --- |
-| Server unit tests | Pass, 7 tests | Registration/login/ticket/comment validation; role scopes; realtime room access; internal-comment role policy |
+| Server unit tests | Pass, 8 tests | Registration/login/ticket/comment validation; role scopes; realtime room access; internal-comment role policy; allowlisted ticket update socket payload |
 | Client utility tests | Pass, 3 tests | Initials, literal search escaping, invalid-date display |
 | Vite production build | Pass | Production bundle compiles |
 | Node syntax checks | Pass | Server entry, controllers, validation, seed and client JS utilities |
-| MongoDB/API integration | Not run | MongoDB server is not installed/running in the current environment |
+| MongoDB/API integration | Not run | VS Code MongoDB extension has a saved Atlas connection, but connecting failed with `querySrv ENOTFOUND _mongodb._tcp.cluster0.ns95xmb.mongodb.net` in this environment |
 | Browser workflow and screenshot | Not run | Requires the API and seeded MongoDB data |
 
 ## Manual end-to-end matrix
@@ -41,7 +41,7 @@ Use isolated demo data and run `npm run seed` before these checks.
 
 ## Bug/debug evidence
 
-The review pass removed fabricated dashboard trend values and fixed static sidebar counts/filters. It also added current assignment checks to socket room membership and filters internal comments at the server event boundary. The server tests cover the access helper; the Mongo-backed end-to-end behavior still needs the manual matrix above.
+The review pass removed fabricated dashboard trend values and fixed static sidebar counts/filters. It also added current assignment checks to socket room membership and filters internal comments at the server event boundary. Code0 identified that `ticket:updated` broadcast the complete ticket document to customer-accessible rooms. The event now uses an allowlist (`ticketId`, `status`, `priority`, `updatedAt`), covered by a unit test. Mongo-backed end-to-end behavior still needs the manual matrix above.
 
 ## Known test gaps
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { commentSchema, createTicketSchema, loginSchema, parse, patchTicketSchema, registerSchema } from './validation.js';
-import { canAccessTicketRoom, canSeeInternalComments, ticketScope } from '../controllers/ticketController.js';
+import { canAccessTicketRoom, canSeeInternalComments, ticketScope, ticketUpdateEvent } from '../controllers/ticketController.js';
 
 test('registration normalizes and validates user input', () => {
   assert.deepEqual(parse(registerSchema, { name: '  Alex Doe ', email: 'alex@example.com', password: '12345678' }), { name: 'Alex Doe', email: 'alex@example.com', password: '12345678' });
@@ -44,4 +44,14 @@ test('internal comments are visible to support staff only', () => {
   assert.equal(canSeeInternalComments('customer'), false);
   assert.equal(canSeeInternalComments('agent'), true);
   assert.equal(canSeeInternalComments('admin'), true);
+});
+
+test('ticket update socket payload is limited to customer-safe fields', () => {
+  const event = ticketUpdateEvent({
+    _id: 'ticket-1', status: 'In Progress', priority: 'High', updatedAt: '2026-12-10T12:00:00.000Z',
+    comments: [{ body: 'internal note', internal: true }], activity: [{ detail: 'private detail' }], description: 'private description',
+  });
+  assert.deepEqual(event, {
+    ticketId: 'ticket-1', status: 'In Progress', priority: 'High', updatedAt: '2026-12-10T12:00:00.000Z',
+  });
 });

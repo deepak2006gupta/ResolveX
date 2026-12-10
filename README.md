@@ -92,7 +92,7 @@ The HTTP API returns JSON. Ticket access is scoped to the customer owner, assign
 
 ## Testing
 
-Run `npm test` for the server's validation and access-control unit tests and client utility tests. Run `npm run build` to create the production frontend bundle. API integration and live MongoDB behavior should also be exercised using the manual workflow below against a local MongoDB instance. The automated suite currently passes 7 server tests and 3 client tests, and the Vite production build passes. MongoDB-backed workflows have not been exercised in this environment.
+Run `npm test` for the server's validation and access-control unit tests and client utility tests. Run `npm run build` to create the production frontend bundle. The suite currently passes 8 server tests and 3 client tests, and the Vite production build passes. MongoDB-backed workflows have not been exercised here: the configured Atlas hostname failed DNS resolution (`querySrv ENOTFOUND`) from the authoring environment.
 
 ### Manual workflow
 
@@ -109,13 +109,12 @@ Screenshots and hosted demo are pending because MongoDB is not installed/running
 
 ## Code0 development experience
 
-The assessment asks for the Code0 VS Code extension. The extension is installed in the local VS Code profile, but it could not be opened from the sandboxed authoring environment. No Code0 activity is claimed below. Before submission, open this project in VS Code, use Code0 for 3–5 real development tasks, and replace the pending entries with the prompt/task, what Code0 produced, what you independently checked, and the result. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md). Keep this limitation explicit rather than reporting unperformed work.
+Code0 was used in VS Code to review the ticket update WebSocket payload. It found that broadcasting the complete ticket document could expose internal comments and activity to customers who join their ticket room. The event was changed to an allowlisted payload, and a unit test verifies its shape. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md) for the prompt, contribution, independent verification, and outcome. One activity is documented; add at least two more real Code0 activities before representing the requested 3–5 as complete.
 
 | Development activity | What Code0 helped with | Independent verification and outcome |
 | --- | --- | --- |
-| Pending: model/API review | Fill in after completing this task in Code0. | Pending |
-| Pending: UI component implementation | Fill in after completing this task in Code0. | Pending |
-| Pending: role/access-control debugging | Fill in after completing this task in Code0. | Pending |
+| Ticket update socket privacy review | Code0 found that the full ticket object broadcast could include internal comments/activity and suggested an allowlist. | Implemented a `ticketId`, `status`, `priority`, `updatedAt` allowlist and added unit coverage; all tests/build pass. |
+| Additional tasks | Pending actual Code0 work. | See the activity log; do not claim until completed. |
 
 ## Known limitations
 

@@ -21,6 +21,15 @@ export function canAccessTicketRoom(user, ticket) {
 
 export function canSeeInternalComments(role) { return role === 'agent' || role === 'admin'; }
 
+export function ticketUpdateEvent(ticket) {
+  return {
+    ticketId: String(ticket._id || ticket.id),
+    status: ticket.status,
+    priority: ticket.priority,
+    updatedAt: ticket.updatedAt,
+  };
+}
+
 export const listTickets = asyncHandler(async (req, res) => {
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
   const limit = Math.max(1, Math.min(50, Number.parseInt(req.query.limit, 10) || 10));
@@ -118,7 +127,7 @@ export const updateTicket = asyncHandler(async (req, res) => {
       if (!canAccessTicketRoom(socket.data.user, ticket)) socket.leave(room);
     }
   }
-  io.to(room).emit('ticket:updated', { ticketId: ticket.id, item: ticket });
+  io.to(room).emit('ticket:updated', ticketUpdateEvent(ticket));
   io.emit('tickets:changed');
   req.app.get('io').to('role:admin').emit('dashboard:updated');
   res.json({ item: ticket });
