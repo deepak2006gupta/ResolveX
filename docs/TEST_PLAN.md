@@ -18,7 +18,7 @@ Verification on 2026-12-11:
 | Vite production build | Pass | Production frontend bundle compiles |
 | Live Atlas API workflow | Pass | Demo login for all roles; create ticket; admin assignment; agent status update and comments; customer visibility and role-denial checks |
 | Browser UI checks | Pass, targeted | Admin dashboard and inbox; mobile drawer toggle, outside click, current-link close, and scroll isolation |
-| Live Socket.IO delivery | Pending | Cross-role event delivery and stale room revocation need two concurrent browser sessions |
+| Live Socket.IO delivery | Pass, targeted | Separate customer and agent sessions; public reply appeared without reload, private note stayed hidden; zero browser console errors |
 | Screenshot artifact | Pending | No screenshot file is checked into `docs/screenshots/` yet |
 
 ## Manual end-to-end matrix
@@ -38,7 +38,8 @@ The Atlas checks used synthetic assessment records only. The main workflow ticke
 | Search, filters, sort, pagination | Partial | Inbox and seven-ticket list were inspected; full query/filter matrix remains. |
 | Dashboard metrics | Pass, targeted | Admin dashboard loaded with values from the connected Atlas data. |
 | Invalid registration validation | Pass | Invalid email/short-password request returned `400`; browser inline feedback still needs a visual check. |
-| Socket delivery and room revocation | Pending | Keep customer and agent sessions open, reassign ticket, and inspect live events/access. |
+| Socket delivery | Pass, targeted | Public agent reply appeared in the open customer ticket without reload; an internal note stayed visible to the agent and absent from the customer view. |
+| Room revocation after reassignment | Pending | Reassign a ticket while both sessions remain connected and confirm the former assignee no longer receives updates. |
 | Reply after resolve/close | Pass, API | Agent closed the assessment ticket; customer reply returned `409`. Customer internal-note attempt returned `403`. Verify the UI message visually in a separate browser pass. |
 
 ## Bug/debug evidence
@@ -50,6 +51,6 @@ The review pass also removed fabricated dashboard trend values and fixed static 
 ## Known test gaps
 
 - The automated suite does not use an integration database or issue HTTP requests against Express.
-- Socket.IO delivery and room membership changes are not covered by a live multi-session test.
+- Live Socket.IO delivery was verified in a focused two-session browser check; stale room membership after reassignment still needs manual verification.
 - The complete search/filter matrix, invalid registration UX, and closed-ticket reply need manual verification.
 - No screenshot asset has been added yet.

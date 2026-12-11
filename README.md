@@ -103,7 +103,7 @@ Run `npm test` for the server's validation and access-control unit tests and cli
 5. Search/filter the ticket list and confirm dashboard counts respond to state changes.
 6. Try an invalid registration (bad email/short password), and try to read a ticket as an unrelated customer. Confirm validation and authorization errors are shown.
 
-The Atlas-backed create/assign/status/comment and role-access checks in steps 1–4 and the unrelated-ticket check in step 6 were verified on 2026-12-11. Live Socket.IO delivery and room revocation, invalid-registration browser feedback, and the remaining filter matrix still need a separate manual pass.
+The Atlas-backed create/assign/status/comment and role-access checks in steps 1–4 and the unrelated-ticket check in step 6 were verified on 2026-12-11. A focused two-session browser check also confirmed that a public agent reply appears in the customer view without reloading and an internal note stays hidden from the customer. Room revocation after reassignment, invalid-registration browser feedback, and the remaining filter matrix still need a separate manual pass.
 
 ## Screenshots and demo
 
@@ -111,13 +111,13 @@ The local dashboard, inbox, ticket detail, and responsive sidebar were visually 
 
 ## Code0 development experience
 
-Code0 was used in VS Code for three reviews: socket payload privacy, room access after reassignment, and client handling of the narrowed ticket update event. The first review led to an allowlisted event payload and regression test. The source review findings were independently inspected; the Atlas-backed workflow now verifies database persistence, assignment and comment handling, and customer privacy. Live Socket.IO room delivery and revocation remain separate checks. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md) for each task, Code0 contribution, independent verification, and outcome.
+Code0 was used in VS Code for three reviews: socket payload privacy, room access after reassignment, and client handling of the narrowed ticket update event. The first review led to an allowlisted event payload and regression test. The source review findings were independently inspected; the Atlas-backed workflow verifies database persistence, assignment and comment handling, and customer privacy. A focused two-session browser check verified live public reply delivery and internal-note privacy; room revocation after reassignment remains pending. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md) for each task, Code0 contribution, independent verification, and outcome.
 
 | Development activity | What Code0 helped with | Independent verification and outcome |
 | --- | --- | --- |
 | Ticket update socket privacy review | Code0 found that the full ticket object broadcast could include internal comments/activity and suggested an allowlist. | Implemented a `ticketId`, `status`, `priority`, `updatedAt` allowlist and added unit coverage; all tests/build pass. |
-| Agent reassignment and room-access review | Code0 flagged stale room access as a manual verification risk, not a confirmed defect. | Inspected the eviction and event-recipient filters; automated unit coverage does not exercise a live reassignment. Manual integration check is pending MongoDB connectivity. |
-| Client ticket refresh review | Code0 traced the event handler through `refresh()` to the ticket GET endpoint. | Verified the client reads only `ticketId` from the event, so the allowlist is compatible; live browser check is pending MongoDB connectivity. |
+| Agent reassignment and room-access review | Code0 flagged stale room access as a manual verification risk, not a confirmed defect. | Inspected the eviction and event-recipient filters; live room revocation after reassignment remains pending. |
+| Client ticket refresh review | Code0 traced the event handler through `refresh()` to the ticket GET endpoint. | Verified the client reads only `ticketId` from the event, so the allowlist is compatible; a live browser check confirmed a public reply refreshes the customer ticket view without reloading. |
 
 ## Known limitations
 
@@ -125,7 +125,7 @@ Code0 was used in VS Code for three reviews: socket payload privacy, room access
 - Seeded demo users are not for production. Use a private deployment and replace all sample credentials.
 - Activity history is embedded in ticket documents; high-volume systems may need a separate event collection.
 - The dashboard reports basic operational aggregates and does not include configurable SLA rules or exports.
-- Automated tests cover deterministic validation/access helpers and client utilities. The core API/database workflow was manually exercised against the assessment Atlas database; live Socket.IO delivery and full browser coverage remain outside the automated suite.
+- Automated tests cover deterministic validation/access helpers and client utilities. The core API/database workflow was manually exercised against the assessment Atlas database; the focused live Socket.IO check and remaining browser checks are manual, not part of the automated suite.
 
 ## License
 
