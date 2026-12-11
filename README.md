@@ -108,9 +108,27 @@ The Atlas-backed create/assign/status/comment and role-access checks in steps 1â
 
 ## Screenshots and demo
 
-The local dashboard, inbox, ticket detail, and responsive sidebar were visually inspected against seeded demo data. This screenshot was captured from the running app using synthetic demo records; no credentials or real customer information are shown. The project has not been deployed, so there is no hosted demo link.
+These screenshots were captured from the running app using synthetic demo records; no credentials or real customer information are shown. Together they show the customer dashboard, administrator workload view, customer conversation and activity history, and the agent's staff-only internal notes. The Code0 image shows the extension in VS Code with the actual client refresh review and its independent browser-check guidance. The project has not been deployed, so there is no hosted demo link.
 
 ![ResolveX customer dashboard using synthetic assessment data](docs/screenshots/customer-dashboard.jpg)
+
+*Customer dashboard: ticket overview and current support activity.*
+
+![ResolveX administrator dashboard showing workload and support metrics](docs/screenshots/admin-team-dashboard.jpg)
+
+*Administrator dashboard: ticket counts, priorities, recent activity, and team workload.*
+
+![Customer ticket conversation and activity history with internal notes hidden](docs/screenshots/customer-ticket-thread.jpg)
+
+*Customer ticket detail: public replies and ticket history; staff-only notes are not exposed.*
+
+![Agent ticket detail showing staff-only internal notes](docs/screenshots/agent-ticket-internal-notes.jpg)
+
+*Agent ticket detail: internal notes are clearly marked for staff.*
+
+![Code0 extension in VS Code showing the ticket refresh review](docs/screenshots/code0-activity.jpg)
+
+*Code0 in VS Code: review of the ticket update event flow and a concrete independent browser verification step. The full activity record is in [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md).*
 
 ## Code0 development experience
 
