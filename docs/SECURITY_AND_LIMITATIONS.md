@@ -21,4 +21,4 @@
 - The seed script replaces the demo sample-ticket set marked with its seed key and upserts the demo accounts. Do not run it against a production database.
 - Comments/activity are embedded in ticket documents; long-lived or high-volume tickets may need separate collections and retention policies.
 - No attachment malware scanning, audit export, SLA configuration, or email notifications are included.
-- Core MongoDB/API workflows were verified against the assessment Atlas cluster on 2026-12-11. Live Socket.IO delivery/room revocation and any cloud deployment remain unverified.
+- Core MongoDB/API workflows and live Socket.IO public-reply delivery/internal-note privacy were verified against the assessment Atlas cluster on 2026-12-11. Room revocation after reassignment and any cloud deployment remain unverified.

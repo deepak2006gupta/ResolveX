@@ -22,6 +22,7 @@ ResolveX is a full-stack support ticket management app for customers, support ag
 - [Security controls and limitations](docs/SECURITY_AND_LIMITATIONS.md)
 - [Code0 activity log](docs/CODE0_ACTIVITY_LOG.md)
 - [Assessment submission checklist](docs/SUBMISSION_CHECKLIST.md)
+- [Assessment submission brief and email draft](docs/ASSESSMENT_SUBMISSION.md)
 
 ## Technology and architecture
 

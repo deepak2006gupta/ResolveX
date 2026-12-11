@@ -30,4 +30,4 @@
 
 ## Current status
 
-Core application flows and role restrictions have been exercised against the assessment Atlas database; the browser dashboard, responsive sidebar, and focused two-session Socket.IO public/private comment behavior have been reviewed. Automated checks pass. Commit `5b50deb` is pushed to the public `main` branch; the current documentation update records the additional socket check. Remaining submission work is adding screenshots or a demonstration link and sharing the repository link with the recruiter. Socket room revocation after reassignment is still a test gap; deployment is optional and not configured.
+Core application flows and role restrictions have been exercised against the assessment Atlas database; the browser dashboard, responsive sidebar, and focused two-session Socket.IO public/private comment behavior have been reviewed. Automated checks pass. Commit `c154363` is pushed to the public `main` branch. Remaining submission work is adding screenshots or a demonstration link and sharing the repository link with the recruiter. Socket room revocation after reassignment is still a test gap; deployment is optional and not configured.
