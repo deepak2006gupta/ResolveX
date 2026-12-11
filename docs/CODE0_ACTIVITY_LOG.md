@@ -10,4 +10,4 @@ These entries record Code0 work actually performed in the VS Code extension for 
 
 ## Remaining Code0 activities
 
-Three project-specific Code0 reviews have been completed and documented. The two database-backed manual checks remain outstanding; do not report them as passed until a working MongoDB connection is available.
+Three project-specific Code0 reviews have been completed and documented. The entries above describe the state on 2026-12-10. On 2026-12-11, Atlas connectivity became available and the core role-based ticket/comment API workflow was manually verified (see `docs/TEST_PLAN.md`). Live Socket.IO delivery and stale-room revocation remain unverified.

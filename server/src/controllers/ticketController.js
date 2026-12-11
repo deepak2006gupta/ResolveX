@@ -143,7 +143,7 @@ export const addComment = asyncHandler(async (req, res) => {
   ticket.activity.push({ actor: req.user._id, action: data.internal ? 'Internal note added' : 'Comment added', detail: data.body.slice(0, 120) });
   await ticket.save();
   const comment = ticket.comments.at(-1);
-  await comment.populate('author', populateFields);
+  await ticket.populate('comments.author', populateFields);
   const payload = comment.toObject();
   const io = req.app.get('io');
   const room = `ticket:${ticket.id}`;

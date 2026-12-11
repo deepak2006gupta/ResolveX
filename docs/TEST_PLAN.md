@@ -9,42 +9,47 @@ npm test
 npm run build
 ```
 
-Current verification record:
+Verification on 2026-12-11:
 
 | Check | Result | Coverage |
 | --- | --- | --- |
-| Server unit tests | Pass, 8 tests | Registration/login/ticket/comment validation; role scopes; realtime room access; internal-comment role policy; allowlisted ticket update socket payload |
+| Server unit tests | Pass, 8 tests | Request validation; ticket scopes; room-access policy; internal-comment role policy; allowlisted ticket-update event |
 | Client utility tests | Pass, 3 tests | Initials, literal search escaping, invalid-date display |
-| Vite production build | Pass | Production bundle compiles |
-| Node syntax checks | Pass | Server entry, controllers, validation, seed and client JS utilities |
-| MongoDB/API integration | Not run | VS Code MongoDB extension has a saved Atlas connection, but connecting failed with `querySrv ENOTFOUND _mongodb._tcp.cluster0.ns95xmb.mongodb.net` in this environment |
-| Browser workflow and screenshot | Not run | Requires the API and seeded MongoDB data |
+| Vite production build | Pass | Production frontend bundle compiles |
+| Live Atlas API workflow | Pass | Demo login for all roles; create ticket; admin assignment; agent status update and comments; customer visibility and role-denial checks |
+| Browser UI checks | Pass, targeted | Admin dashboard and inbox; mobile drawer toggle, outside click, current-link close, and scroll isolation |
+| Live Socket.IO delivery | Pending | Cross-role event delivery and stale room revocation need two concurrent browser sessions |
+| Screenshot artifact | Pending | No screenshot file is checked into `docs/screenshots/` yet |
 
 ## Manual end-to-end matrix
 
-Use isolated demo data and run `npm run seed` before these checks.
+The Atlas checks used synthetic assessment records only. The main workflow ticket is `RX-KSPX3ROO`; the unrelated-ticket check used the admin-owned `RX-RC27VIEA` record.
 
-| Scenario | Role | Expected result |
+| Scenario | Result | Evidence / remaining work |
 | --- | --- | --- |
-| Sign in with seeded accounts | All | Correct role-specific workspace appears |
-| Submit invalid email/short password | Customer registration | Inline validation and no user record |
-| Create valid ticket | Customer | Ticket persists and appears in list/dashboard |
-| Read another customer's ticket by ID | Customer | `404` with no private data returned |
-| Assign unassigned ticket | Admin | Active agent appears as assignee and activity event is recorded |
-| Assign ticket as agent | Agent | `403`; no assignment change |
-| Add public reply | Customer/agent | Comment persists and authorized open views receive update |
-| Add internal note | Agent/admin | Note persists; customer HTTP and socket clients receive no note content |
-| Change assignment during an open ticket view | Admin | No-longer-authorized agent leaves room; new agent can read after refresh |
-| Search/filter/sort/page | All | Results respect current role scope and selected filters |
-| Inspect dashboard | All | Metrics match visible MongoDB data; admin sees all team data |
-| Reply after resolve/close | Customer | `409`; UI communicates that the ticket is closed |
+| Sign in with seeded accounts | Pass | Admin, agent, and customer login each returned the expected role and a JWT. |
+| Create a valid ticket | Pass | Customer-created assessment ticket persisted in Atlas. |
+| Assign ticket to agent | Pass | Admin assignment persisted and populated with the seeded agent. |
+| Update ticket status | Pass | Agent changed the ticket to `In Progress`. |
+| Add a public reply | Pass | Agent reply persisted and appeared in the customer's ticket response. |
+| Add an internal note | Pass | Agent note persisted; customer response omitted the note text. |
+| Attempt assignment as agent | Pass | API returned `403`; only admin can assign. |
+| Read another customer's ticket | Pass | API returned `404` with no ticket data. |
+| Search, filters, sort, pagination | Partial | Inbox and seven-ticket list were inspected; full query/filter matrix remains. |
+| Dashboard metrics | Pass, targeted | Admin dashboard loaded with values from the connected Atlas data. |
+| Invalid registration validation | Pass | Invalid email/short-password request returned `400`; browser inline feedback still needs a visual check. |
+| Socket delivery and room revocation | Pending | Keep customer and agent sessions open, reassign ticket, and inspect live events/access. |
+| Reply after resolve/close | Pass, API | Agent closed the assessment ticket; customer reply returned `409`. Customer internal-note attempt returned `403`. Verify the UI message visually in a separate browser pass. |
 
 ## Bug/debug evidence
 
-The review pass removed fabricated dashboard trend values and fixed static sidebar counts/filters. It also added current assignment checks to socket room membership and filters internal comments at the server event boundary. Code0 identified that `ticket:updated` broadcast the complete ticket document to customer-accessible rooms. The event now uses an allowlist (`ticketId`, `status`, `priority`, `updatedAt`), covered by a unit test. Mongo-backed end-to-end behavior still needs the manual matrix above.
+The live comment workflow exposed a backend defect: Mongoose does not support calling `populate()` directly on an array subdocument. The controller saved the comment, then returned HTTP 500 while populating the author. It now populates `comments.author` on the parent ticket; the live workflow was rerun successfully for both public and internal comments.
+
+The review pass also removed fabricated dashboard trend values and fixed static sidebar counts/filters. Socket room authorization rechecks current ticket assignment, and internal-comment events are restricted to support staff. The `ticket:updated` event uses an allowlist (`ticketId`, `status`, `priority`, `updatedAt`) covered by a unit test.
 
 ## Known test gaps
 
-- No request-level HTTP tests against Express yet.
-- No integration test database or Socket.IO client test harness yet.
-- Manual browser behavior, mobile layout, and keyboard accessibility need review after MongoDB is available.
+- The automated suite does not use an integration database or issue HTTP requests against Express.
+- Socket.IO delivery and room membership changes are not covered by a live multi-session test.
+- The complete search/filter matrix, invalid registration UX, and closed-ticket reply need manual verification.
+- No screenshot asset has been added yet.

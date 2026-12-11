@@ -92,7 +92,7 @@ The HTTP API returns JSON. Ticket access is scoped to the customer owner, assign
 
 ## Testing
 
-Run `npm test` for the server's validation and access-control unit tests and client utility tests. Run `npm run build` to create the production frontend bundle. The suite currently passes 8 server tests and 3 client tests, and the Vite production build passes. MongoDB-backed workflows have not been exercised here: the configured Atlas hostname failed DNS resolution (`querySrv ENOTFOUND`) from the authoring environment.
+Run `npm test` for the server's validation and access-control unit tests and client utility tests. Run `npm run build` to create the production frontend bundle. On 2026-12-11, all 8 server tests and 3 client tests passed, and the Vite production build passed. A live Atlas-backed workflow was also verified across customer, agent, and admin roles: create, assign, update status, add public and internal comments, reject agent assignment (403), hide internal notes from customers, and reject another customer's ticket access (404). See [the test record](docs/TEST_PLAN.md).
 
 ### Manual workflow
 
@@ -103,13 +103,15 @@ Run `npm test` for the server's validation and access-control unit tests and cli
 5. Search/filter the ticket list and confirm dashboard counts respond to state changes.
 6. Try an invalid registration (bad email/short password), and try to read a ticket as an unrelated customer. Confirm validation and authorization errors are shown.
 
+The Atlas-backed create/assign/status/comment and role-access checks in steps 1–4 and the unrelated-ticket check in step 6 were verified on 2026-12-11. Live Socket.IO delivery and room revocation, invalid-registration browser feedback, and the remaining filter matrix still need a separate manual pass.
+
 ## Screenshots and demo
 
-Screenshots and hosted demo are pending because MongoDB is not installed/running in the authoring environment. Add a screenshot to `docs/screenshots/` and link it here after verifying a running instance. A screen capture should use the seeded demo data and omit real customer information.
+The local dashboard, inbox, ticket detail, and responsive sidebar were visually inspected against seeded demo data. A screenshot asset and hosted demo link are still pending. Add a screenshot to `docs/screenshots/` before submission, using only the synthetic demo data and no credentials or real customer information.
 
 ## Code0 development experience
 
-Code0 was used in VS Code for three reviews: socket payload privacy, room access after reassignment, and client handling of the narrowed ticket update event. The first review led to an allowlisted event payload and regression test. The latter two identified independent manual checks that still need a working MongoDB connection. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md) for each task, Code0 contribution, independent verification, and outcome.
+Code0 was used in VS Code for three reviews: socket payload privacy, room access after reassignment, and client handling of the narrowed ticket update event. The first review led to an allowlisted event payload and regression test. The source review findings were independently inspected; the Atlas-backed workflow now verifies database persistence, assignment and comment handling, and customer privacy. Live Socket.IO room delivery and revocation remain separate checks. See [the Code0 activity log](docs/CODE0_ACTIVITY_LOG.md) for each task, Code0 contribution, independent verification, and outcome.
 
 | Development activity | What Code0 helped with | Independent verification and outcome |
 | --- | --- | --- |
@@ -123,7 +125,7 @@ Code0 was used in VS Code for three reviews: socket payload privacy, room access
 - Seeded demo users are not for production. Use a private deployment and replace all sample credentials.
 - Activity history is embedded in ticket documents; high-volume systems may need a separate event collection.
 - The dashboard reports basic operational aggregates and does not include configurable SLA rules or exports.
-- Tests cover deterministic validation/access helpers and client utilities. Full API/database integration requires MongoDB and is not claimed until manually exercised.
+- Automated tests cover deterministic validation/access helpers and client utilities. The core API/database workflow was manually exercised against the assessment Atlas database; live Socket.IO delivery and full browser coverage remain outside the automated suite.
 
 ## License
 
