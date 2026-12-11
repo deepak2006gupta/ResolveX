@@ -56,7 +56,7 @@ The candidate independently reviewed the accepted findings and verified changes 
 
 ## Known limitations
 
-- No hosted demo or screenshot is included in this submission package yet.
+- A genuine local customer dashboard screenshot is included in the README; there is no hosted demo.
 - Live room revocation after reassignment, the complete search/filter matrix, and invalid-registration browser feedback remain manual verification gaps.
 - Automated tests cover validation/access helpers and client utilities; they are not a full HTTP integration suite.
 - Password reset, email verification, configurable SLAs, attachments, email notifications, and production tenant management are out of scope.

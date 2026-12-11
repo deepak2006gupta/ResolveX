@@ -19,7 +19,7 @@ Verification on 2026-12-11:
 | Live Atlas API workflow | Pass | Demo login for all roles; create ticket; admin assignment; agent status update and comments; customer visibility and role-denial checks |
 | Browser UI checks | Pass, targeted | Admin dashboard and inbox; mobile drawer toggle, outside click, current-link close, and scroll isolation |
 | Live Socket.IO delivery | Pass, targeted | Separate customer and agent sessions; public reply appeared without reload, private note stayed hidden; zero browser console errors |
-| Screenshot artifact | Pending | No screenshot file is checked into `docs/screenshots/` yet |
+| Screenshot artifact | Pass | Genuine local customer dashboard screenshot captured with synthetic assessment data and checked into `docs/screenshots/customer-dashboard.jpg` |
 
 ## Manual end-to-end matrix
 
@@ -53,4 +53,3 @@ The review pass also removed fabricated dashboard trend values and fixed static 
 - The automated suite does not use an integration database or issue HTTP requests against Express.
 - Live Socket.IO delivery was verified in a focused two-session browser check; stale room membership after reassignment still needs manual verification.
 - The complete search/filter matrix, invalid registration UX, and closed-ticket reply need manual verification.
-- No screenshot asset has been added yet.

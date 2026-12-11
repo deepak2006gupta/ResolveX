@@ -10,7 +10,7 @@
 - [x] Run and record the core MongoDB-backed create/assign/status/comment and role-access workflow.
 - [x] Verify live public reply delivery and internal-note privacy across customer and agent browser sessions.
 - [x] Review the responsive dashboard and sidebar behavior in the browser.
-- [ ] Capture and add genuine application screenshots to `docs/screenshots/`.
+- [x] Capture and add a genuine application screenshot to `docs/screenshots/`.
 
 ## Required Code0 evidence
 
@@ -21,7 +21,7 @@
 
 ## Public handoff
 
-- [ ] Add verified screenshots or a short demonstration link to the README.
+- [x] Add a verified screenshot to the README.
 - [x] Keep demo credentials limited to synthetic assessment data; do not reuse them for production.
 - [x] Public GitHub repository exists; check tracked files for secrets before each push.
 - [x] Push the current fixes/docs and verify the public README and repository contents.
@@ -30,4 +30,4 @@
 
 ## Current status
 
-Core application flows and role restrictions have been exercised against the assessment Atlas database; the browser dashboard, responsive sidebar, and focused two-session Socket.IO public/private comment behavior have been reviewed. Automated checks pass. Commit `c154363` is pushed to the public `main` branch. Remaining submission work is adding screenshots or a demonstration link and sharing the repository link with the recruiter. Socket room revocation after reassignment is still a test gap; deployment is optional and not configured.
+Core application flows and role restrictions have been exercised against the assessment Atlas database; the browser dashboard, responsive sidebar, focused two-session Socket.IO public/private comment behavior, and genuine dashboard screenshot are documented. Automated checks pass. The screenshot is included in the README. Remaining submission work is sharing the repository link with the recruiter. Socket room revocation after reassignment is still a test gap; deployment is optional and not configured.

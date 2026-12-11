@@ -108,7 +108,9 @@ The Atlas-backed create/assign/status/comment and role-access checks in steps 1â
 
 ## Screenshots and demo
 
-The local dashboard, inbox, ticket detail, and responsive sidebar were visually inspected against seeded demo data. A screenshot asset and hosted demo link are still pending. Add a screenshot to `docs/screenshots/` before submission, using only the synthetic demo data and no credentials or real customer information.
+The local dashboard, inbox, ticket detail, and responsive sidebar were visually inspected against seeded demo data. This screenshot was captured from the running app using synthetic demo records; no credentials or real customer information are shown. The project has not been deployed, so there is no hosted demo link.
+
+![ResolveX customer dashboard using synthetic assessment data](docs/screenshots/customer-dashboard.jpg)
 
 ## Code0 development experience
 
