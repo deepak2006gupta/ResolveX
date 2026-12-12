@@ -15,11 +15,7 @@ ResolveX is a full-stack support ticket management app for customers, support ag
 
 ## Project documents
 
-- [Product requirements and workflows](docs/PRODUCT_REQUIREMENTS.md)
-- [Architecture and API reference](docs/ARCHITECTURE_AND_API.md)
 - [Test plan and verification record](docs/TEST_PLAN.md)
-- [Local operations and deployment guide](docs/OPERATIONS_AND_DEPLOYMENT.md)
-- [Security controls and limitations](docs/SECURITY_AND_LIMITATIONS.md)
 - [Code0 activity log](docs/CODE0_ACTIVITY_LOG.md)
 - [Assessment submission brief and email draft](docs/ASSESSMENT_SUBMISSION.md)
 
